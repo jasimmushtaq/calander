@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Component Storybook</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- Calendar Styles -->
+    <link rel="stylesheet" href="css/calendar.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/animations.css">
+    
+    <style>
+        /* Storybook Styles */
+        :root {
+            --sb-bg: #f8f9fa;
+            --sb-sidebar-bg: #ffffff;
+            --sb-border: #e5e7eb;
+            --sb-text: #1f2937;
+            --sb-text-secondary: #6b7280;
+            --sb-code-bg: #f3f4f6;
+            --sb-primary: #3b82f6;
+        }
+
+        [data-theme="dark"] {
+            --sb-bg: #0f172a;
+            --sb-sidebar-bg: #1e293b;
+            --sb-border: #334155;
+            --sb-text: #f1f5f9;
+            --sb-text-secondary: #94a3b8;
+            --sb-code-bg: #1e293b;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--sb-bg);
+            color: var(--sb-text);
+        }
+
+        .storybook-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .storybook-sidebar {
+            background: var(--sb-sidebar-bg);
+            border-right: 1px solid var(--sb-border);
+            padding: 1.5rem;
+            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .storybook-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--sb-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .story-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .story-category {
+            margin-bottom: 1.5rem;
+        }
+
+        .story-category-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sb-text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .story-nav a {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            color: var(--sb-text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: background 0.15s ease;
+        }
+
+        .story-nav a:hover {
+            background: var(--hover-color);
+        }
+
+        .story-nav a.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .storybook-main {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .story {
+            display: none;
+        }
+
+        .story.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .story-header {
+            margin-bottom: 2rem;
+        }
+
+        .story-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .story-description {
+            font-size: 1rem;
+            color: var(--sb-text-secondary);
+            line-height: 1.6;
+        }
+
+        .story-section {
+            margin-bottom: 3rem;
+        }
+
+        .story-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--sb-border);
+        }
+
+        .story-canvas {
+            background: var(--bg-color);
+            border: 1px solid var(--sb-border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .story-controls {
+            background: var(--sb-sidebar-bg);
+            border: 1px solid var(--sb-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group {
+            margin-bottom: 1rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--sb-text);
+        }
+
+        .control-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--sb-border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .code-block {
+            background: var(--sb-code-bg);
+            border: 1px solid var(--sb-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: var(--sb-text);
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--sb-border);
+        }
+
+        .code-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--sb-text);
+        }
+
+        .copy-btn {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .copy-btn:hover {
+            opacity: 0.8;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: start;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--sb-sidebar-bg);
+            border: 1px solid var(--sb-border);
+            border-radius: 8px;
+        }
+
+        .feature-icon {
+            color: var(--success-color);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .feature-content h4 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .feature-content p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--sb-text-secondary);
+            line-height: 1.5;
+        }
+
+        .props-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .props-table th,
+        .props-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--sb-border);
+        }
+
+        .props-table th {
+            font-weight: 600;
+            background: var(--sb-sidebar-bg);
+        }
+
+        .props-table code {
+            background: var(--sb-code-bg);
+            padding: 0.125rem 0.375rem;
+            border-radius: 3px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8125rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 4px;
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .badge.success { background: var(--success-color); }
+        .badge.warning { background: var(--warning-color); }
+        .badge.danger { background: var(--danger-color); }
+
+        .accessibility-note {
+            background: #dbeafe;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        [data-theme="dark"] .accessibility-note {
+            background: #1e3a8a;
+        }
+
+        .accessibility-note h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1rem;
+            color: var(--primary-color);
+        }
+
+        .accessibility-note ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .accessibility-note li {
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .storybook-container {
+                grid-template-columns: 1fr;
+            }
+
+            .storybook-sidebar {
+                position: static;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--sb-border);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="storybook-container">
+        <!-- Sidebar -->
+        <aside class="storybook-sidebar">
+            <div class="storybook-logo">
+                <i class="fas fa-book"></i>
+                Storybook
+            </div>
+
+            <nav class="story-nav">
+                <div class="story-category">
+                    <div class="story-category-title">Introduction</div>
+                    <a href="#overview" class="story-link active">Overview</a>
+                    <a href="#getting-started" class="story-link">Getting Started</a>
+                </div>
+
+                <div class="story-category">
+                    <div class="story-category-title">Components</div>
+                    <a href="#month-view" class="story-link">Month View</a>
+                    <a href="#week-view" class="story-link">Week View</a>
+                    <a href="#event-creation" class="story-link">Event Creation</a>
+                    <a href="#event-editing" class="story-link">Event Editing</a>
+                    <a href="#event-deletion" class="story-link">Event Deletion</a>
+                </div>
+
+                <div class="story-category">
+                    <div class="story-category-title">Features</div>
+                    <a href="#keyboard-nav" class="story-link">Keyboard Navigation</a>
+                    <a href="#responsive" class="story-link">Responsive Design</a>
+                    <a href="#accessibility" class="story-link">Accessibility</a>
+                    <a href="#performance" class="story-link">Performance</a>
+                    <a href="#theming" class="story-link">Theming</a>
+                </div>
+
+                <div class="story-category">
+                    <div class="story-category-title">Advanced</div>
+                    <a href="#api-reference" class="story-link">API Reference</a>
+                    <a href="#customization" class="story-link">Customization</a>
+                    <a href="#best-practices" class="story-link">Best Practices</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="storybook-main">
+            <!-- Overview Story -->
+            <article id="overview" class="story active">
+                <div class="story-header">
+                    <h1 class="story-title">📅 Calendar View Component</h1>
+                    <p class="story-description">
+                        A production-ready, fully accessible calendar component with Month and Week views, 
+                        comprehensive event management, keyboard navigation, and responsive design.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Key Features</h2>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="fas fa-calendar feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Multiple Views</h4>
+                                <p>Switch seamlessly between Month and Week views with optimized rendering</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-edit feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Event Management</h4>
+                                <p>Create, edit, and delete events with full validation and error handling</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-keyboard feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Keyboard Accessible</h4>
+                                <p>Complete keyboard navigation with shortcuts and ARIA labels</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-mobile-alt feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Fully Responsive</h4>
+                                <p>Optimized layouts for mobile (320px), tablet (768px), and desktop (1440px+)</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-tachometer-alt feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Performance Optimized</h4>
+                                <p>Memoization, lazy loading, virtual scrolling, and efficient re-renders</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-universal-access feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>WCAG 2.1 Compliant</h4>
+                                <p>Full screen reader support, focus management, and semantic HTML</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Quick Start</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-title">HTML</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre>&lt;!-- Include CSS --&gt;
+&lt;link rel="stylesheet" href="css/calendar.css"&gt;
+&lt;link rel="stylesheet" href="css/modal.css"&gt;
+&lt;link rel="stylesheet" href="css/responsive.css"&gt;
+&lt;link rel="stylesheet" href="css/animations.css"&gt;
+
+&lt;!-- Include JavaScript --&gt;
+&lt;script src="js/utils.js"&gt;&lt;/script&gt;
+&lt;script src="js/calendar-engine.js"&gt;&lt;/script&gt;
+&lt;script src="js/event-manager.js"&gt;&lt;/script&gt;
+&lt;script src="js/keyboard-navigation.js"&gt;&lt;/script&gt;
+&lt;script src="js/performance.js"&gt;&lt;/script&gt;
+&lt;script src="js/main.js"&gt;&lt;/script&gt;</pre>
+                    </div>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Browser Support</h2>
+                    <p>Supports all modern browsers:</p>
+                    <ul>
+                        <li>Chrome/Edge 90+</li>
+                        <li>Firefox 88+</li>
+                        <li>Safari 14+</li>
+                        <li>Mobile browsers (iOS Safari, Chrome Mobile)</li>
+                    </ul>
+                </section>
+            </article>
+
+            <!-- Getting Started Story -->
+            <article id="getting-started" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Getting Started</h1>
+                    <p class="story-description">
+                        Learn how to integrate and use the Calendar component in your project.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Installation</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-title">Project Structure</span>
+                        </div>
+                        <pre>calendar-component/
+├── index.html
+├── storybook.html
+├── css/
+│   ├── calendar.css
+│   ├── modal.css
+│   ├── responsive.css
+│   └── animations.css
+└── js/
+    ├── utils.js
+    ├── calendar-engine.js
+    ├── event-manager.js
+    ├── keyboard-navigation.js
+    ├── performance.js
+    └── main.js</pre>
+                    </div>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Basic Usage</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-title">JavaScript</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre>// Initialize calendar app
+const calendarApp = new CalendarApp();
+
+// Create an event programmatically
+const result = calendarApp.eventManager.createEvent({
+    title: 'Team Meeting',
+    description: 'Weekly sync-up',
+    startDate: new Date('2024-12-15T10:00:00'),
+    endDate: new Date('2024-12-15T11:00:00'),
+    category: 'meeting',
+    color: '#f59e0b'
+});
+
+if (result.success) {
+    calendarApp.render();
+}</pre>
+                    </div>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Configuration</h2>
+                    <table class="props-table">
+                        <thead>
+                            <tr>
+                                <th>Option</th>
+                                <th>Type</th>
+                                <th>Default</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>currentView</code></td>
+                                <td><code>string</code></td>
+                                <td><code>'month'</code></td>
+                                <td>Initial view: 'month' or 'week'</td>
+                            </tr>
+                            <tr>
+                                <td><code>theme</code></td>
+                                <td><code>string</code></td>
+                                <td><code>'light'</code></td>
+                                <td>Theme: 'light' or 'dark'</td>
+                            </tr>
+                            <tr>
+                                <td><code>activeCategories</code></td>
+                                <td><code>array</code></td>
+                                <td><code>['work', 'personal', 'meeting', 'reminder']</code></td>
+                                <td>Visible event categories</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </article>
+
+            <!-- Month View Story -->
+            <article id="month-view" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Month View</h1>
+                    <p class="story-description">
+                        Display a full month calendar with event chips and easy navigation.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Interactive Demo</h2>
+                    <div class="story-canvas">
+                        <iframe src="index.html" style="width: 100%; height: 600px; border: none; border-radius: 8px;"></iframe>
+                    </div>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Features</h2>
+                    <ul>
+                        <li>7x6 grid showing full month with overflow days</li>
+                        <li>Today's date highlighted</li>
+                        <li>Event chips with color coding</li>
+                        <li>Click any day to create event</li>
+                        <li>Click event chip to edit</li>
+                        <li>Shows up to 3 events per day, with "+X more" indicator</li>
+                        <li>Keyboard navigation with arrow keys</li>
+                    </ul>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Usage Example</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-title">JavaScript</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre>// Switch to month view
+calendarApp.switchView('month');
+
+// Navigate to specific month
+calendarApp.engine.setCurrentDate(new Date('2024-12-01'));
+calendarApp.render();
+
+// Get month view data
+const monthData = calendarApp.engine.generateMonthView();
+console.log(monthData.days); // Array of day objects</pre>
+                    </div>
+                </section>
+            </article>
+
+            <!-- Week View Story -->
+            <article id="week-view" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Week View</h1>
+                    <p class="story-description">
+                        Display a weekly schedule with hourly time slots for detailed planning.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Features</h2>
+                    <ul>
+                        <li>7-day week view with 24-hour time slots</li>
+                        <li>Events positioned based on start time and duration</li>
+                        <li>Visual indicators for current time</li>
+                        <li>Click any time slot to create event at specific time</li>
+                        <li>Hour labels in 12-hour format</li>
+                        <li>Scrollable time slots</li>
+                    </ul>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Usage Example</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-title">JavaScript</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre>// Switch to week view
+calendarApp.switchView('week');
+
+// Get week view data
+const weekData = calendarApp.engine.generateWeekView();
+console.log(weekData.days); // Array of 7 days
+console.log(weekData.timeSlots); // Array of 24 time slots
+
+// Get specific date/time from week cell
+const dateTime = calendarApp.engine.getDateTimeFromWeekCell(2, 14); // Wednesday at 2 PM</pre>
+                    </div>
+                </section>
+            </article>
+
+            <!-- Keyboard Navigation Story -->
+            <article id="keyboard-nav" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Keyboard Navigation</h1>
+                    <p class="story-description">
+                        Full keyboard accessibility with comprehensive shortcuts.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Keyboard Shortcuts</h2>
+                    <table class="props-table">
+                        <thead>
+                            <tr>
+                                <th>Shortcut</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><kbd>?</kbd></td><td>Show keyboard help</td></tr>
+                            <tr><td><kbd>N</kbd></td><td>Create new event</td></tr>
+                            <tr><td><kbd>T</kbd></td><td>Go to today</td></tr>
+                            <tr><td><kbd>M</kbd></td><td>Switch to Month view</td></tr>
+                            <tr><td><kbd>W</kbd></td><td>Switch to Week view</td></tr>
+                            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous/Next period</td></tr>
+                            <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Navigate dates</td></tr>
+                            <tr><td><kbd>Enter</kbd></td><td>Select date or open event</td></tr>
+                            <tr><td><kbd>Escape</kbd></td><td>Close modal</td></tr>
+                            <tr><td><kbd>Tab</kbd></td><td>Navigate between elements</td></tr>
+                            <tr><td><kbd>Del</kbd></td><td>Delete selected event</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <div class="accessibility-note">
+                    <h4><i class="fas fa-info-circle"></i> Accessibility Features</h4>
+                    <ul>
+                        <li>All interactive elements are keyboard accessible</li>
+                        <li>Focus indicators are clearly visible</li>
+                        <li>Focus trap in modals prevents escape</li>
+                        <li>Screen reader announcements for actions</li>
+                        <li>ARIA labels on all components</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Performance Story -->
+            <article id="performance" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Performance Optimizations</h1>
+                    <p class="story-description">
+                        Built-in performance features for handling large datasets efficiently.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Optimization Techniques</h2>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="fas fa-memory feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Memoization</h4>
+                                <p>Calendar calculations are cached to avoid redundant computations</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-clock feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Debouncing & Throttling</h4>
+                                <p>Search and scroll events are optimized to reduce function calls</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-sync feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Lazy Loading</h4>
+                                <p>Events are loaded only for visible date ranges</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-list feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Virtual Scrolling</h4>
+                                <p>Large event lists render only visible items</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-download feature-icon"></i>
+                            <div class="feature-content">
+                                <h4>Preloading</h4>
+                                <p>Adjacent periods are preloaded for instant navigation</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">Performance Monitoring</h2>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-title">JavaScript</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre>// Get cache statistics
+const stats = calendarApp.performance.getCacheStats();
+console.log('Cache Stats:', stats);
+
+// Measure performance
+calendarApp.performance.measure('Render', () => {
+    calendarApp.render();
+});
+
+// Clear caches if needed
+calendarApp.performance.clearCaches();</pre>
+                    </div>
+                </section>
+            </article>
+
+            <!-- API Reference Story -->
+            <article id="api-reference" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">API Reference</h1>
+                    <p class="story-description">
+                        Complete API documentation for all calendar methods and properties.
+                    </p>
+                </div>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">CalendarEngine Methods</h2>
+                    <table class="props-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Parameters</th>
+                                <th>Returns</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>setCurrentDate(date)</code></td>
+                                <td><code>Date</code></td>
+                                <td><code>void</code></td>
+                                <td>Set current calendar date</td>
+                            </tr>
+                            <tr>
+                                <td><code>getCurrentDate()</code></td>
+                                <td>-</td>
+                                <td><code>Date</code></td>
+                                <td>Get current calendar date</td>
+                            </tr>
+                            <tr>
+                                <td><code>setView(view)</code></td>
+                                <td><code>string</code></td>
+                                <td><code>void</code></td>
+                                <td>Set view: 'month' or 'week'</td>
+                            </tr>
+                            <tr>
+                                <td><code>generateMonthView()</code></td>
+                                <td>-</td>
+                                <td><code>Object</code></td>
+                                <td>Generate month view data</td>
+                            </tr>
+                            <tr>
+                                <td><code>generateWeekView()</code></td>
+                                <td>-</td>
+                                <td><code>Object</code></td>
+                                <td>Generate week view data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="story-section">
+                    <h2 class="story-section-title">EventManager Methods</h2>
+                    <table class="props-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Parameters</th>
+                                <th>Returns</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>createEvent(data)</code></td>
+                                <td><code>Object</code></td>
+                                <td><code>Object</code></td>
+                                <td>Create new event</td>
+                            </tr>
+                            <tr>
+                                <td><code>updateEvent(id, data)</code></td>
+                                <td><code>string, Object</code></td>
+                                <td><code>Object</code></td>
+                                <td>Update existing event</td>
+                            </tr>
+                            <tr>
+                                <td><code>deleteEvent(id)</code></td>
+                                <td><code>string</code></td>
+                                <td><code>Object</code></td>
+                                <td>Delete event</td>
+                            </tr>
+                            <tr>
+                                <td><code>getEventsForDate(date)</code></td>
+                                <td><code>Date</code></td>
+                                <td><code>Array</code></td>
+                                <td>Get all events for a date</td>
+                            </tr>
+                            <tr>
+                                <td><code>searchEvents(query)</code></td>
+                                <td><code>string</code></td>
+                                <td><code>Array</code></td>
+                                <td>Search events</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </article>
+
+            <!-- More stories continue... -->
+            <article id="event-creation" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Event Creation</h1>
+                    <p class="story-description">Create events with full validation and error handling.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">Features</h2>
+                    <ul>
+                        <li>Click any day or time slot to create event</li>
+                        <li>Modal form with required field validation</li>
+                        <li>Date and time pickers with pre-filled defaults</li>
+                        <li>Category selection with color coding</li>
+                        <li>Real-time validation feedback</li>
+                        <li>Success toast notification on creation</li>
+                    </ul>
+                </section>
+            </article>
+
+            <article id="event-editing" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Event Editing</h1>
+                    <p class="story-description">Edit existing events with validation.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">Features</h2>
+                    <ul>
+                        <li>Click event chip to open edit modal</li>
+                        <li>Pre-filled form with current event data</li>
+                        <li>All validation rules applied</li>
+                        <li>Delete button available in edit mode</li>
+                        <li>Changes saved to localStorage</li>
+                    </ul>
+                </section>
+            </article>
+
+            <article id="event-deletion" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Event Deletion</h1>
+                    <p class="story-description">Delete events with confirmation dialog.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">Features</h2>
+                    <ul>
+                        <li>Delete button in event edit modal</li>
+                        <li>Confirmation dialog prevents accidental deletion</li>
+                        <li>Keyboard shortcut (Del key) for selected event</li>
+                        <li>Success notification on deletion</li>
+                        <li>Cannot be undone (intentional design)</li>
+                    </ul>
+                </section>
+            </article>
+
+            <article id="responsive" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Responsive Design</h1>
+                    <p class="story-description">Optimized for all screen sizes.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">Breakpoints</h2>
+                    <ul>
+                        <li><strong>Mobile (320px - 480px):</strong> Simplified layout, events hidden in month view (dots shown)</li>
+                        <li><strong>Tablet (481px - 768px):</strong> Optimized spacing, sidebar below calendar</li>
+                        <li><strong>Desktop (769px - 1440px):</strong> Full layout with sidebar</li>
+                        <li><strong>Large Desktop (1440px+):</strong> Expanded spacing, larger calendar grid</li>
+                    </ul>
+                </section>
+            </article>
+
+            <article id="accessibility" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Accessibility</h1>
+                    <p class="story-description">WCAG 2.1 AA compliant with full ARIA support.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">ARIA Attributes</h2>
+                    <ul>
+                        <li><code>role="application"</code> on calendar container</li>
+                        <li><code>role="grid"</code> on calendar grid</li>
+                        <li><code>role="gridcell"</code> on day cells</li>
+                        <li><code>aria-label</code> on all interactive elements</li>
+                        <li><code>aria-live</code> regions for dynamic updates</li>
+                        <li><code>aria-selected</code> on focused dates</li>
+                        <li>Semantic HTML throughout</li>
+                    </ul>
+                </section>
+            </article>
+
+            <article id="theming" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Theming</h1>
+                    <p class="story-description">Support for light and dark modes with custom colors.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">Theme Toggle</h2>
+                    <p>Click the theme toggle button in the header to switch between light and dark modes.</p>
+                    <p>Theme preference is saved to localStorage.</p>
+                </section>
+            </article>
+
+            <article id="customization" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Customization</h1>
+                    <p class="story-description">Customize colors, categories, and behavior.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">CSS Variables</h2>
+                    <div class="code-block">
+                        <pre>:root {
+    --primary-color: #3b82f6;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --warning-color: #f59e0b;
+    /* Customize other colors */
+}</pre>
+                    </div>
+                </section>
+            </article>
+
+            <article id="best-practices" class="story">
+                <div class="story-header">
+                    <h1 class="story-title">Best Practices</h1>
+                    <p class="story-description">Recommendations for optimal usage.</p>
+                </div>
+                <section class="story-section">
+                    <h2 class="story-section-title">Recommendations</h2>
+                    <ul>
+                        <li>Limit events per day to 10-15 for best performance</li>
+                        <li>Use category filtering for large datasets</li>
+                        <li>Enable keyboard navigation for power users</li>
+                        <li>Test with screen readers for accessibility</li>
+                        <li>Use semantic event titles for better searchability</li>
+                        <li>Leverage performance monitoring in production</li>
+                    </ul>
+                </section>
+            </article>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Story navigation
+        const storyLinks = document.querySelectorAll('.story-link');
+        const stories = document.querySelectorAll('.story');
+
+        storyLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                
+                // Update active link
+                storyLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Show target story
+                stories.forEach(story => {
+                    story.classList.remove('active');
+                    if (story.id === targetId) {
+                        story.classList.add('active');
+                    }
+                });
+                
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Copy code function
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const code = codeBlock.querySelector('pre').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                button.textContent = 'Copied!';
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

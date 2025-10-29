@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar View Component - Production Ready</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/calendar.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Keyboard Shortcuts Help -->
+    <div id="keyboard-help" class="keyboard-help" role="dialog" aria-labelledby="keyboard-help-title" aria-hidden="true">
+        <div class="keyboard-help-content">
+            <button class="close-help" aria-label="Close keyboard shortcuts help">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 id="keyboard-help-title">Keyboard Shortcuts</h2>
+            <dl class="shortcuts-list">
+                <dt><kbd>?</kbd></dt><dd>Show this help</dd>
+                <dt><kbd>N</kbd></dt><dd>Create new event</dd>
+                <dt><kbd>T</kbd></dt><dd>Go to today</dd>
+                <dt><kbd>M</kbd></dt><dd>Switch to Month view</dd>
+                <dt><kbd>W</kbd></dt><dd>Switch to Week view</dd>
+                <dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Previous/Next period</dd>
+                <dt><kbd>↑</kbd> / <kbd>↓</kbd></dt><dd>Navigate calendar dates</dd>
+                <dt><kbd>Enter</kbd></dt><dd>Select date or open event</dd>
+                <dt><kbd>Escape</kbd></dt><dd>Close modal or cancel</dd>
+                <dt><kbd>Tab</kbd></dt><dd>Navigate between elements</dd>
+                <dt><kbd>Del</kbd></dt><dd>Delete selected event</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="calendar-container" role="application" aria-label="Calendar application">
+        
+        <!-- Header -->
+        <header class="calendar-header">
+            <div class="header-left">
+                <h1>Calendar View</h1>
+                <button class="btn btn-help" id="showKeyboardHelp" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts (?)">
+                    <i class="fas fa-keyboard"></i>
+                </button>
+            </div>
+            
+            <div class="header-center">
+                <button class="btn btn-icon" id="prevPeriod" aria-label="Previous period">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="btn btn-primary" id="todayBtn" aria-label="Go to today">
+                    <i class="fas fa-calendar-day"></i>
+                    Today
+                </button>
+                <button class="btn btn-icon" id="nextPeriod" aria-label="Next period">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <h2 id="currentPeriod" class="current-period">December 2024</h2>
+            </div>
+            
+            <div class="header-right">
+                <div class="view-toggle" role="tablist" aria-label="Calendar view selection">
+                    <button class="btn btn-view active" id="monthViewBtn" role="tab" aria-selected="true" aria-controls="calendar-view">
+                        <i class="fas fa-calendar"></i>
+                        Month
+                    </button>
+                    <button class="btn btn-view" id="weekViewBtn" role="tab" aria-selected="false" aria-controls="calendar-view">
+                        <i class="fas fa-calendar-week"></i>
+                        Week
+                    </button>
+                </div>
+                <button class="btn btn-success" id="newEventBtn" aria-label="Create new event">
+                    <i class="fas fa-plus"></i>
+                    New Event
+                </button>
+                <button class="btn btn-icon theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Toolbar -->
+        <div class="calendar-toolbar">
+            <div class="toolbar-left">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchEvents" placeholder="Search events..." aria-label="Search events">
+                </div>
+                <div class="filter-box">
+                    <label for="categoryFilter">
+                        <i class="fas fa-filter"></i>
+                        Filter:
+                    </label>
+                    <select id="categoryFilter" aria-label="Filter by category">
+                        <option value="all">All Categories</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="meeting">Meeting</option>
+                        <option value="reminder">Reminder</option>
+                    </select>
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <button class="btn btn-outline" id="printView" aria-label="Print calendar">
+                    <i class="fas fa-print"></i>
+                    Print
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="calendar-content">
+            
+            <!-- Sidebar -->
+            <aside class="calendar-sidebar" role="complementary">
+                <div class="mini-calendar" role="navigation" aria-label="Mini calendar navigation">
+                    <div class="mini-calendar-header">
+                        <button class="btn-mini" id="miniPrev" aria-label="Previous month">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="miniMonth">December 2024</h3>
+                        <button class="btn-mini" id="miniNext" aria-label="Next month">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="mini-calendar-grid" id="miniCalendarGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <div class="event-categories">
+                    <h3>Categories</h3>
+                    <div class="category-list">
+                        <label class="category-item">
+                            <input type="checkbox" checked data-category="work">
+                            <span class="category-color" style="background: #3b82f6;"></span>
+                            <span class="category-name">Work</span>
+                        </label>
+                        <label class="category-item">
+                            <input type="checkbox" checked data-category="personal">
+                            <span class="category-color" style="background: #10b981;"></span>
+                            <span class="category-name">Personal</span>
+                        </label>
+                        <label class="category-item">
+                            <input type="checkbox" checked data-category="meeting">
+                            <span class="category-color" style="background: #f59e0b;"></span>
+                            <span class="category-name">Meeting</span>
+                        </label>
+                        <label class="category-item">
+                            <input type="checkbox" checked data-category="reminder">
+                            <span class="category-color" style="background: #ef4444;"></span>
+                            <span class="category-name">Reminder</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="upcoming-events">
+                    <h3>Upcoming Events</h3>
+                    <div id="upcomingEventsList" class="upcoming-list">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Calendar View -->
+            <main class="calendar-view" id="calendarView" role="main" tabindex="-1">
+                <div id="calendar-grid" class="calendar-grid">
+                    <!-- Generated by JS -->
+                </div>
+                
+                <div class="loading-state" id="loadingState" aria-live="polite" aria-hidden="true">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading events...</p>
+                </div>
+                
+                <div class="empty-state" id="emptyState" aria-live="polite" aria-hidden="true">
+                    <i class="fas fa-calendar-plus"></i>
+                    <p>No events yet</p>
+                    <button class="btn btn-primary" onclick="CalendarApp.showEventModal()">Create your first event</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div id="eventModal" class="modal" role="dialog" aria-labelledby="eventModalTitle" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="eventModalTitle">New Event</h2>
+                <button class="modal-close" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="eventForm" class="modal-body">
+                <div class="form-group">
+                    <label for="eventTitle">
+                        Title <span class="required">*</span>
+                    </label>
+                    <input type="text" id="eventTitle" required aria-required="true" placeholder="Event title">
+                    <span class="error-message" id="titleError" role="alert"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription" rows="3" placeholder="Add description..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventStartDate">
+                            Start Date <span class="required">*</span>
+                        </label>
+                        <input type="date" id="eventStartDate" required aria-required="true">
+                        <span class="error-message" id="startDateError" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventStartTime">
+                            Start Time <span class="required">*</span>
+                        </label>
+                        <input type="time" id="eventStartTime" required aria-required="true">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventEndDate">
+                            End Date <span class="required">*</span>
+                        </label>
+                        <input type="date" id="eventEndDate" required aria-required="true">
+                        <span class="error-message" id="endDateError" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventEndTime">
+                            End Time <span class="required">*</span>
+                        </label>
+                        <input type="time" id="eventEndTime" required aria-required="true">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventCategory">Category</label>
+                    <select id="eventCategory">
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="meeting">Meeting</option>
+                        <option value="reminder">Reminder</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Color</label>
+                    <div class="color-picker">
+                        <input type="radio" name="eventColor" value="#3b82f6" id="color1" checked>
+                        <label for="color1" style="background: #3b82f6;" aria-label="Blue"></label>
+                        
+                        <input type="radio" name="eventColor" value="#10b981" id="color2">
+                        <label for="color2" style="background: #10b981;" aria-label="Green"></label>
+                        
+                        <input type="radio" name="eventColor" value="#f59e0b" id="color3">
+                        <label for="color3" style="background: #f59e0b;" aria-label="Orange"></label>
+                        
+                        <input type="radio" name="eventColor" value="#ef4444" id="color4">
+                        <label for="color4" style="background: #ef4444;" aria-label="Red"></label>
+                        
+                        <input type="radio" name="eventColor" value="#8b5cf6" id="color5">
+                        <label for="color5" style="background: #8b5cf6;" aria-label="Purple"></label>
+                        
+                        <input type="radio" name="eventColor" value="#ec4899" id="color6">
+                        <label for="color6" style="background: #ec4899;" aria-label="Pink"></label>
+                    </div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelEventBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="deleteEventBtn" style="display: none;">
+                    <i class="fas fa-trash"></i>
+                    Delete
+                </button>
+                <button type="submit" class="btn btn-primary" id="saveEventBtn">Save Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal" role="dialog" aria-labelledby="deleteModalTitle" aria-hidden="true">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="deleteModalTitle">Delete Event</h2>
+                <button class="modal-close" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this event? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="fas fa-trash"></i>
+                    Delete Event
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true">
+        <!-- Generated by JS -->
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@3.0.0/index.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/calendar-engine.js"></script>
+    <script src="js/event-manager.js"></script>
+    <script src="js/keyboard-navigation.js"></script>
+    <script src="js/performance.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
